@@ -2,7 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <title>Dinnder</title>
 <meta name="theme-color" content="#F6F2EC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141110" media="(prefers-color-scheme: dark)">
@@ -10,6 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Dinnder">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,10 +45,16 @@
 /* ============ Basis ============ */
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none;scrollbar-width:none}
+html.locked,html.locked body{overflow:hidden}
+::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
+*{scrollbar-width:none}
+body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea,select,.steps,.ing span,.r-desc,.note,.code{-webkit-user-select:text;user-select:text}
+input,textarea,select{font-size:16px!important}  /* unter 16 px zoomt iOS beim Antippen ins Feld */
 body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;min-height:100dvh}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-user-select:none;user-select:none}
-input,textarea{font:inherit;color:inherit}
+input,textarea{font:inherit;color:inherit;border-radius:0}
 a{color:inherit;text-decoration:none}
 svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 span[data-icon]{display:inline-grid;place-items:center;line-height:0}
@@ -69,7 +77,7 @@ span[data-icon]{display:inline-grid;place-items:center;line-height:0}
 .btn-sm{height:40px;padding:0 16px;font-size:14px}
 .btn[disabled]{opacity:.5;pointer-events:none}
 .icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);transition:background .2s}
-.icon-btn:hover{background:var(--surface-2)}
+@media (hover:hover){.icon-btn:hover{background:var(--surface-2)}}
 .link-inline{color:var(--brand);font-weight:600}
 
 /* Formulare */
@@ -323,8 +331,8 @@ textarea.input{height:auto;min-height:120px;padding:13px 15px;resize:vertical;li
 /* Kacheln */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .rc{position:relative;display:flex;flex-direction:column;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-1),inset 0 0 0 1px var(--line);overflow:hidden;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
-.rc:hover{transform:translateY(-2px);box-shadow:var(--sh-2),inset 0 0 0 1px var(--line)}
-.rc:hover .em{transform:scale(1.06)}
+@media (hover:hover){.rc:hover{transform:translateY(-2px);box-shadow:var(--sh-2),inset 0 0 0 1px var(--line)}}
+@media (hover:hover){.rc:hover .em{transform:scale(1.06)}}
 .rc:active{transform:scale(.98)}
 .rc .media{aspect-ratio:5/4}.rc .em{font-size:48px}
 .rc-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -337,7 +345,7 @@ textarea.input{height:auto;min-height:120px;padding:13px 15px;resize:vertical;li
 /* Liste */
 .glist{border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-1),inset 0 0 0 1px var(--line);overflow:hidden}
 .lrow{position:relative;display:flex;align-items:center;gap:13px;padding:10px 10px 10px 12px;min-height:66px;cursor:pointer;transition:background .15s}
-.lrow:hover{background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+@media (hover:hover){.lrow:hover{background:color-mix(in srgb,var(--surface-2) 45%,transparent)}}
 .lrow:active{background:var(--surface-2)}
 .lrow+.lrow::before{content:"";position:absolute;top:0;left:70px;right:0;height:1px;background:var(--line)}
 .lrow .media{width:46px;height:46px;border-radius:13px;flex:none}
@@ -478,6 +486,7 @@ textarea.input{height:auto;min-height:120px;padding:13px 15px;resize:vertical;li
 </head>
 <body>
 
+<label id="hap" aria-hidden="true" style="position:fixed;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"><input type="checkbox" switch tabindex="-1"></label>
 <div class="boot" id="boot"><span class="brand-mark"><span data-icon="heart"></span></span></div>
 
 <!-- ============ Login ============ -->
@@ -488,7 +497,7 @@ textarea.input{height:auto;min-height:120px;padding:13px 15px;resize:vertical;li
   <div class="seg" id="aSeg"><button type="button" class="on" data-m="login">Anmelden</button><button type="button" data-m="signup">Registrieren</button></div>
   <form class="form" id="aForm" style="margin-top:20px">
     <div class="field" id="aNameF" hidden><label class="label" for="aName">Dein Name</label><input class="input" id="aName" maxlength="30" autocomplete="nickname" placeholder="z. B. Janik"></div>
-    <div class="field"><label class="label" for="aMail">E-Mail</label><input class="input" id="aMail" type="email" autocomplete="email" required placeholder="name@beispiel.de"></div>
+    <div class="field"><label class="label" for="aMail">E-Mail</label><input class="input" id="aMail" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" required placeholder="name@beispiel.de"></div>
     <div class="field"><label class="label" for="aPass">Passwort</label><input class="input" id="aPass" type="password" autocomplete="current-password" minlength="6" required placeholder="Mindestens 6 Zeichen"></div>
     <button class="btn btn-primary btn-block" id="aGo" style="margin-top:4px">Anmelden</button>
   </form>
@@ -523,7 +532,7 @@ textarea.input{height:auto;min-height:120px;padding:13px 15px;resize:vertical;li
   <div class="topbar"><div><div class="eyebrow" id="dCount"></div><h1>Kochbuch</h1></div></div>
   <div id="bookTop">
     <div class="bk-search">
-      <label class="search"><span data-icon="search"></span><input class="input" id="dSearch" type="search" placeholder="Rezept oder Zutat suchen" autocomplete="off"></label>
+      <label class="search"><span data-icon="search"></span><input class="input" id="dSearch" type="search" enterkeyhint="search" placeholder="Rezept oder Zutat suchen" autocomplete="off"></label>
     </div>
     <div class="chips bk-chips" id="bChips"></div>
   </div>
@@ -642,7 +651,7 @@ const vegLabel=v=>v==="vegan"?"Vegan":v==="vegetarisch"?"Vegetarisch":"";
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const pl=(n,one,many)=>n+" "+(n===1?one:many);
 let toastT;function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2600)}
-const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+const buzz=()=>{try{if(navigator.vibrate)navigator.vibrate(12);else $("hap").click()}catch(e){}};
 function msg(text,ok){const m=$("aMsg");m.textContent=text||"";m.className="msg "+(ok?"ok":"err")}
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 
@@ -672,10 +681,9 @@ function loadLocal(){
   try{const o=JSON.parse(LS(LKEY())||"null");if(o){if(o.day===today())S=Object.assign(S,o);else S.filter=o.filter||"alle"}}catch(e){}
 }
 function saveLocal(){LS(LKEY(),JSON.stringify(S))}
-function pushSwipes(){
-  saveLocal();clearTimeout(writeT);
-  writeT=setTimeout(()=>{if(ME)sb.from("swipes").upsert({user_id:ME.id,day:S.day,seen:S.seen,updated_at:new Date().toISOString()}).then(({error})=>{if(error)console.warn(error)})},300);
-}
+function sendSwipes(){if(ME)sb.from("swipes").upsert({user_id:ME.id,day:S.day,seen:S.seen,updated_at:new Date().toISOString()}).then(({error})=>{if(error)console.warn(error)})}
+function pushSwipes(){saveLocal();clearTimeout(writeT);writeT=setTimeout(()=>{writeT=null;sendSwipes()},300)}
+function flushSwipes(){if(writeT){clearTimeout(writeT);writeT=null;sendSwipes()}}
 function newDayCheck(){
   if(S.day===today())return false;
   S={seen:{},history:[],filter:S.filter,day:today()};pseen={};picked=null;saveLocal();dropChan();return true;
@@ -817,7 +825,7 @@ function partnerSwiped(seen){
 
 // ---------- Pärchen verbinden ----------
 const codeCardHTML=()=>`<div class="code-card"><div class="eyebrow">Dein Pärchen-Code</div><div class="code">${esc(ME.code||"······")}</div><div class="qr" data-qr></div><p class="hint-text">Lass den QR-Code mit dem anderen Handy scannen oder schick den Einladungslink.</p><div class="rowb"><button class="btn btn-secondary btn-sm" data-act="share">${icon("share")}Link teilen</button><button class="btn btn-secondary btn-sm" data-act="copy">${icon("copy")}Code kopieren</button></div></div>`;
-const joinHTML=()=>`<form data-join><div class="rowb"><input class="input code-input" name="code" placeholder="Code eingeben" maxlength="8" autocapitalize="characters" autocomplete="off" aria-label="Code deiner Partnerin oder deines Partners"><button class="btn btn-primary">Verbinden</button></div><button type="button" class="btn btn-secondary btn-block" data-act="scan" style="margin-top:10px">${icon("camera")}QR-Code scannen</button></form>`;
+const joinHTML=()=>`<form data-join><div class="rowb"><input class="input code-input" name="code" placeholder="Code eingeben" maxlength="8" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Code deiner Partnerin oder deines Partners"><button class="btn btn-primary">Verbinden</button></div><button type="button" class="btn btn-secondary btn-block" data-act="scan" style="margin-top:10px">${icon("camera")}QR-Code scannen</button></form>`;
 function drawQRs(){
   document.querySelectorAll("[data-qr]").forEach(el=>{
     if(!ME.code||typeof QRCode==="undefined"){el.hidden=true;return}
@@ -1067,7 +1075,7 @@ function openPlanPicker(day){
       <div id="ppTop"></div>
       <button class="btn btn-secondary btn-block" id="ppMoreBtn" style="margin-top:20px">${icon("book")}Mehr aus dem Kochbuch</button>
       <div id="ppMore" hidden><div class="pick-h">Aus dem Kochbuch</div>
-        <label class="search" style="margin:0"><span>${icon("search")}</span><input class="input" id="ppQ" type="search" placeholder="Rezept suchen" autocomplete="off"></label>
+        <label class="search" style="margin:0"><span>${icon("search")}</span><input class="input" id="ppQ" type="search" enterkeyhint="search" placeholder="Rezept suchen" autocomplete="off"></label>
         <div class="chips" id="ppChips" style="padding-top:10px;margin-bottom:6px"></div><div id="ppGrid"></div></div>`,
     mount(){drawTop();drawMore();
       $("ppMoreBtn").onclick=()=>{more=true;drawTop();$("ppMore").scrollIntoView({behavior:"smooth",block:"start"})};
@@ -1263,7 +1271,7 @@ function openEditor(id){
       <div class="field"><label class="label" for="edIng">Zutaten</label><textarea class="input" id="edIng" rows="6" placeholder="400 g Spaghetti&#10;2 Knoblauchzehen&#10;…">${esc(v.ingredients)}</textarea><span class="hint-text">Eine Zutat pro Zeile</span></div>
       <div class="field"><label class="label" for="edSteps">Zubereitung</label><textarea class="input" id="edSteps" rows="7" placeholder="Wasser aufsetzen und salzen.&#10;Knoblauch fein hacken.&#10;…">${esc(v.steps)}</textarea><span class="hint-text">Ein Schritt pro Zeile, wird automatisch nummeriert</span></div>
       <div class="field"><label class="label" for="edNotes">Notizen <span style="font-weight:400;color:var(--ink-3)">(optional)</span></label><textarea class="input" id="edNotes" rows="3" style="min-height:86px" placeholder="z. B. Nächstes Mal mehr Knoblauch">${esc(v.notes||"")}</textarea></div>
-      <div class="field"><label class="label" for="edLink">Link zum Original-Rezept <span style="font-weight:400;color:var(--ink-3)">(optional)</span></label><input class="input" id="edLink" type="url" inputmode="url" value="${esc(v.link)}" placeholder="https://…"></div>
+      <div class="field"><label class="label" for="edLink">Link zum Original-Rezept <span style="font-weight:400;color:var(--ink-3)">(optional)</span></label><input class="input" id="edLink" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(v.link)}" placeholder="https://…"></div>
       ${d?`<button type="button" class="btn btn-ghost btn-danger" id="edDel">${icon("trash")}Gericht löschen</button>`:""}
     </form>`,
     foot:`<button class="btn btn-secondary" data-act="close">Abbrechen</button><button class="btn btn-primary" style="flex:1" id="edSave">${d?"Speichern":"Gericht anlegen"}</button>`,
@@ -1411,7 +1419,16 @@ addEventListener("keydown",e=>{
   if(view!=="scrDiscover"||$("sheet").classList.contains("on")||/INPUT|TEXTAREA/.test(e.target.tagName)||!$("scrDiscover").classList.contains("on"))return;
   if(e.key==="ArrowRight")decide("like");else if(e.key==="ArrowLeft")decide("nope");else if(e.key==="ArrowUp")decide("super");
 });
-document.addEventListener("visibilitychange",async()=>{if(document.hidden||!ME||booting)return;newDayCheck();await loadProfile();route()});
+document.addEventListener("visibilitychange",async()=>{if(document.hidden){flushSwipes();return}if(!ME||booting)return;newDayCheck();await loadProfile();route()});
+
+// ---------- iOS: kein Zoomen, :active-Zustände, Hintergrund sperren ----------
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener("touchstart",()=>{},{passive:true});            // aktiviert :active-Feedback in Safari
+addEventListener("pagehide",flushSwipes);
+// Solange Sheet, Kochmodus, Match oder Einführung offen sind, scrollt die Seite dahinter nicht mit
+const lockSync=()=>document.documentElement.classList.toggle("locked",["sheet","cook","match"].some(id=>$(id).classList.contains("on"))||!$("intro").hidden);
+{const mo=new MutationObserver(lockSync);["sheet","cook","match","intro"].forEach(id=>mo.observe($(id),{attributes:true,attributeFilter:["class","hidden"]}))}
 
 // ---------- Start ----------
 document.querySelectorAll("[data-icon]").forEach(el=>{el.innerHTML=icon(el.dataset.icon)});
